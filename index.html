@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Meta tag for perfect mobile responsiveness on Android & iPhone -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>W&OP Document Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Dynamic Background -->
+    <div class="background-elements">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <!-- Login View -->
+    <div id="login-view" class="glass-panel active-panel">
+        <div class="panel-inner">
+            <div class="logo-container">
+                <i class="fa-solid fa-anchor anchor-icon"></i>
+            </div>
+            
+            <h2 class="title">W&OP Login</h2>
+            <p class="subtitle">Secure Document Portal</p>
+            
+            <div class="form-container">
+                <div class="input-group">
+                    <i class="fa-solid fa-user input-icon"></i>
+                    <input type="text" id="username" placeholder="Username" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" id="password" placeholder="Password">
+                </div>
+                
+                <button onclick="attemptLogin()" class="btn primary-btn">
+                    <span>Sign In</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <div id="login-error" class="error-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="glass-panel wide-panel hidden-panel">
+        <div class="dashboard-header">
+            <div class="header-brand">
+                <div class="small-logo">
+                     <i class="fa-solid fa-anchor"></i>
+                </div>
+                <div>
+                    <h2>W&OP Dashboard</h2>
+                    <p class="subtitle" style="margin-bottom: 0;">Welcome, <span id="user-display" class="highlight-text"></span></p>
+                </div>
+            </div>
+            <button class="btn icon-btn logout-btn" onclick="logout()" title="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+
+        <div class="dashboard-content">
+            <div class="action-cards">
+                <div class="card" onclick="showDownloadModal()">
+                    <div class="card-icon download-theme">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                    </div>
+                    <div class="card-text">
+                        <h3>Download Documents</h3>
+                        <p>Browse categories and download files</p>
+                    </div>
+                    <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+                
+                <div class="card" onclick="showUploadAuthModal()">
+                    <div class="card-icon upload-theme">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div class="card-text">
+                        <h3>Upload Documents</h3>
+                        <p>Store securely (Requires PIN)</p>
+                    </div>
+                    <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Authentication Modal -->
+    <div id="upload-auth-modal" class="modal-overlay hidden-panel">
+        <div class="glass-panel modal-panel">
+            <button class="close-btn" onclick="closeModal('upload-auth-modal')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="modal-header-centered">
+                <div class="modal-icon warning-theme"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>Security Check</h3>
+                <p>Please enter the upload password to continue.</p>
+            </div>
+            
+            <div class="form-container">
+                <div class="input-group">
+                    <i class="fa-solid fa-key input-icon"></i>
+                    <input type="password" id="upload-password" placeholder="Upload Password">
+                </div>
+                
+                <button class="btn warning-btn" onclick="verifyUploadAuth()">
+                    Authorize Upload
+                </button>
+                <div id="upload-auth-error" class="error-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload File Modal -->
+    <div id="upload-file-modal" class="modal-overlay hidden-panel">
+        <div class="glass-panel modal-panel large-modal">
+            <button class="close-btn" onclick="closeModal('upload-file-modal')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-arrow-up" style="margin-right: 10px; color: #3b82f6;"></i> Upload Document</h3>
+                <p class="subtitle">Supports: PDF, Word, Excel. Auto-saved permanently.</p>
+            </div>
+            
+            <div class="upload-area" id="drop-zone">
+                <i class="fa-solid fa-file-circle-plus upload-area-icon"></i>
+                <p>Click below to choose a file</p>
+                <input type="file" id="file-input" accept=".pdf,.doc,.docx,.xls,.xlsx" class="file-input-hidden">
+                <label for="file-input" class="btn primary-outline-btn">Select File</label>
+                <div id="selected-file-name" class="selected-file-info"></div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn primary-btn full-width" onclick="handleFileUpload()" id="upload-btn">Save Permanently</button>
+                <div id="upload-status" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Main Modal (Category Selection) -->
+    <div id="download-modal" class="modal-overlay hidden-panel">
+        <div class="glass-panel modal-panel extra-large-modal">
+            <div class="modal-header flex-header">
+                <div>
+                    <h3><i class="fa-solid fa-folder-open" style="margin-right: 10px; color: #10b981;"></i> Select Category</h3>
+                    <p class="subtitle">Choose a document type to view files</p>
+                </div>
+                <button class="close-btn static-close" onclick="closeModal('download-modal')">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="library-container">
+                <!-- Category Selector -->
+                <div id="category-selector-view" class="action-cards">
+                    
+                    <div class="card" onclick="openCategoryView('PDF')">
+                        <div class="card-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <div class="card-text">
+                            <h3>PDF Documents</h3>
+                            <p><span id="count-pdf" class="badge">0</span> files available</p>
+                        </div>
+                        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                    </div>
+                    
+                    <div class="card" onclick="openCategoryView('Word')">
+                        <div class="card-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2);">
+                            <i class="fa-solid fa-file-word"></i>
+                        </div>
+                        <div class="card-text">
+                            <h3>Word Documents</h3>
+                            <p><span id="count-word" class="badge">0</span> files available</p>
+                        </div>
+                        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                    </div>
+
+                    <div class="card" onclick="openCategoryView('Excel')">
+                        <div class="card-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2);">
+                            <i class="fa-solid fa-file-excel"></i>
+                        </div>
+                        <div class="card-text">
+                            <h3>Excel Spreadsheets</h3>
+                            <p><span id="count-excel" class="badge">0</span> files available</p>
+                        </div>
+                        <div class="card-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                    </div>
+
+                </div>
+
+                <!-- Specific Category File List View (Hidden originally) -->
+                <div id="category-files-view" style="display: none;">
+                    <div class="back-header" onclick="backToCategories()">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Back to Categories</span>
+                    </div>
+
+                    <div class="category-block">
+                        <div class="category-header">
+                            <i id="active-category-icon" class="fa-solid fa-folder"></i>
+                            <h4 id="active-category-title">Documents</h4>
+                        </div>
+                        <ul id="active-file-list" class="file-list">
+                            <!-- Files logically injected here -->
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
